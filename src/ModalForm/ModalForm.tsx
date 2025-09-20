@@ -19,6 +19,7 @@ type ModalFormProps = {
 
 const ModalForm = ({ open = false, onCancel, onSubmit }: ModalFormProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const focusRef = useRef<HTMLInputElement>(null);
   const labelledbyId = useId();
   const describedbyId = useId();
 
@@ -75,6 +76,8 @@ const ModalForm = ({ open = false, onCancel, onSubmit }: ModalFormProps) => {
         }
       };
 
+      focusRef.current?.focus();
+
       requestAnimationFrame(() => {
         document.addEventListener("keydown", handleKeydown);
         document.addEventListener("click", handleDocumentClick);
@@ -102,7 +105,7 @@ const ModalForm = ({ open = false, onCancel, onSubmit }: ModalFormProps) => {
       <form onSubmit={handleSubmit}>
         <label>
           <h3>이름 / 닉네임</h3>
-          <input type="text" name="name" required />
+          <input ref={focusRef} type="text" name="name" required />
         </label>
         <label>
           <h3>이메일</h3>
