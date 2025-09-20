@@ -1,4 +1,4 @@
-import { type FormEventHandler, useId } from "react";
+import { type FormEventHandler, useEffect, useId, useRef } from "react";
 import type { ModalFormData } from "./ModalFormData.type";
 
 /** FE 경력 연차 선택지 */
@@ -18,6 +18,7 @@ type ModalFormProps = {
 };
 
 const ModalForm = ({ open = false, onCancel, onSubmit }: ModalFormProps) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const labelledbyId = useId();
   const describedbyId = useId();
 
@@ -55,8 +56,41 @@ const ModalForm = ({ open = false, onCancel, onSubmit }: ModalFormProps) => {
     onCancel?.();
   };
 
+  useEffect(
+    function appendCancelHandlers() {
+      if (!open) return;
+
+      const handleKeydown = (event: KeyboardEvent) => {
+        if (event.key === "Escape") {
+          onCancel?.();
+        }
+      };
+
+      const handleDocumentClick = (event: MouseEvent) => {
+        if (
+          event.target instanceof Node &&
+          !dialogRef.current?.contains(event.target)
+        ) {
+          onCancel?.();
+        }
+      };
+
+      requestAnimationFrame(() => {
+        document.addEventListener("keydown", handleKeydown);
+        document.addEventListener("click", handleDocumentClick);
+      });
+
+      return () => {
+        document.removeEventListener("keydown", handleKeydown);
+        document.removeEventListener("click", handleDocumentClick);
+      };
+    },
+    [onCancel, open]
+  );
+
   return (
     <dialog
+      ref={dialogRef}
       open={open}
       aria-labelledby={labelledbyId}
       aria-describedby={describedbyId}
